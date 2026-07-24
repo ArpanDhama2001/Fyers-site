@@ -1,0 +1,49 @@
+services:
+  backend:
+    build: ./backend
+    container_name: fyers-backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - mongo
+    volumes:
+      - ./logs/backend:/app/logs
+    command: sh -c "node src/index.js >> /app/logs/backend.log 2>&1"
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  frontend:
+    build: ./frontend
+    container_name: fyers-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./logs/frontend:/app/logs
+    command: sh -c "npm run dev >> /app/logs/frontend.log 2>&1"
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  mongo:
+    image: mongo:7
+    container_name: fyers-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./backend/mongo-data:/data/db
+      - ./logs/mongo:/logs
+    command: mongod --logpath /logs/mongo.log --quiet
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "5"
